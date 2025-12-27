@@ -24,11 +24,11 @@ public class Streams {
 //
 //[“ABC”,”CDE”, “EE”] => 5 (так как уникальные буквы это ABCDE)
     public void second(List<String> list) {
-        List<String> list1 = new ArrayList<>();
+        List<Character> list1 = new ArrayList<>();
         list1 = list.stream()
-                .flatMap(s -> s.chars().mapToObj(c -> String.valueOf((char) c)))
+                .flatMap(s -> s.chars().mapToObj(c -> (char) c))
                 .distinct()
-                .collect(Collectors.toList());
+                .toList();
 
         System.out.println(list1.size());
     }
@@ -53,13 +53,15 @@ public class Streams {
 //[5, 2, 10, 9, 4, 3, 10, 1, 13] => 10
 //
     public void fourth(List<Integer> list) {
-        List<Integer> list1 = new ArrayList<>();
 
-        list1 = list.stream()
+        Integer i = list.stream()
+                .distinct()
                 .sorted(Comparator.reverseOrder())
-                .toList();
+                .skip(2)
+                .findFirst()
+                .orElse(null);
 
-        System.out.println(list1.get(2));
+        System.out.println(i);
 
     }
 
@@ -72,13 +74,12 @@ public class Streams {
         list1 = list.stream()
                 .filter(emp -> emp.getPosition().equals("Инженер"))
                 .sorted(Comparator.comparingInt(Employee::getAge).reversed())
+                .limit(3)
                 .toList();
 
-        System.out.println(list1.get(0).getName());
-        System.out.println(list1.get(1).getName());
-        System.out.println(list1.get(2).getName());
-
-
+        for (Employee emp : list1) {
+            System.out.println(emp.getName());
+        }
     }
 
 
@@ -103,23 +104,17 @@ public class Streams {
 //            “Мама мыла Окно, окно было довольно” => [4: мама, мыла, окно, было; 8: довольно]
 //
     public void seventh(String s) {
-        Map<Integer,List<String>> map = new HashMap<>();
 
-        List<String> list = new ArrayList<>();
-        list = Arrays.stream(s.split("[^А-Яа-яA-Za-z]+"))
+        Map<Integer,List<String>> map =
+                Arrays.stream(s.split("[^\\p{L}]+"))
                 .filter(str -> !str.isEmpty())
-                .map(str -> str.toLowerCase())
-                .distinct()
-                .toList();
-
-        list.forEach(str -> {
-            System.out.println(str);
-            if (!map.containsKey(str.length())) {
-                map.put(str.length(), new ArrayList<>());
-            }
-            map.get(str.length()).add(str);
-
-        });
+                .map(String::toLowerCase)
+                        .distinct()
+                .collect(Collectors.groupingBy(
+                        String::length,
+                        HashMap::new,
+                        Collectors.toList()
+                ));
 
         System.out.println(map);
     }
